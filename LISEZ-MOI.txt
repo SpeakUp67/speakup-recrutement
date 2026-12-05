@@ -1,0 +1,22 @@
+SPEAKUP 67 – APPLICATION DE SUIVI DU RECRUTEMENT
+
+Publication sur GitHub Pages :
+1. Créez un dépôt GitHub public nommé exactement : speakup-recrutement
+2. Téléversez TOUS les fichiers de ce dossier à la racine du dépôt :
+   index.html, manifest.webmanifest, icon.svg, sw.js
+3. Dans le dépôt : Settings > Pages
+4. Dans Build and deployment, choisissez Deploy from a branch
+5. Sélectionnez la branche main et le dossier / (root), puis Save
+6. Attendez la publication. L'adresse sera de la forme :
+   https://VOTRE-PSEUDO.github.io/speakup-recrutement/
+
+Installation sur Android :
+1. Ouvrez cette adresse dans Chrome.
+2. Menu ⋮ > Installer l'application (ou Ajouter à l'écran d'accueil).
+3. Confirmez l'installation.
+
+Données :
+Les candidats sont enregistrés dans le stockage local du navigateur/appareil.
+Ils ne sont pas automatiquement synchronisés avec un autre téléphone.
+Utilisez le bouton « Exporter le suivi » pour conserver une sauvegarde.
+Ne saisissez que les coordonnées nécessaires et protégez l'accès au téléphone.

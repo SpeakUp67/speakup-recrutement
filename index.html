@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0755a5">
+<meta name="description" content="Tableau de suivi du recrutement bénévole SpeakUp 67 Médiation.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+
+<title>SpeakUp 67 — Recrutement</title>
+<style>
+:root{--blue:#0755a5;--pale:#eaf3ff;--ink:#172033;--muted:#667085;--line:#dce4ef;--green:#16794b}
+*{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(135deg,#063c7a,#0872c9);color:white;padding:22px 18px 26px}
+header .eyebrow{font-size:12px;letter-spacing:.12em;font-weight:700;opacity:.85}
+h1{font-size:24px;line-height:1.15;margin:7px 0}header p{margin:6px 0 0;font-size:14px;opacity:.92}
+main{max-width:760px;margin:auto;padding:16px}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:-3px}
+.stat{background:white;border:1px solid var(--line);border-radius:14px;padding:13px}
+.stat strong{display:block;font-size:25px;color:var(--blue)}.stat span{font-size:12px;color:var(--muted)}
+.progress{height:8px;background:#e6edf6;border-radius:20px;overflow:hidden;margin:12px 0 18px}.bar{height:100%;width:0;background:var(--green);transition:width .2s}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0;box-shadow:0 2px 8px #13294b0a}
+.card h2{font-size:17px;margin:0 0 3px}.desc{font-size:13px;color:var(--muted);margin:0 0 12px}
+label{display:block;font-size:12px;font-weight:700;color:#45536a;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:10px;background:white;color:var(--ink);font:inherit;font-size:15px}
+textarea{min-height:65px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{border:0;border-radius:11px;padding:12px 14px;font:700 14px system-ui;cursor:pointer}
+.primary{background:var(--blue);color:white}.secondary{background:var(--pale);color:var(--blue)}.danger{background:#fff0f0;color:#a52a2a}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.note{font-size:12px;color:var(--muted);line-height:1.45}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:420px){.row{grid-template-columns:1fr}main{padding:12px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="eyebrow">SPEAKUP 67 MÉDIATION</div>
+ <h1>Suivi du recrutement</h1>
+ <p>ÉCOUTER • SOUTENIR • AGIR<br>5 membres fondateurs bénévoles recherchés · Strasbourg et Eurométropole</p>
+</header>
+<main>
+ <section class="summary">
+  <div class="stat"><strong id="confirmed">0 / 5</strong><span>Profils confirmés</span></div>
+  <div class="stat"><strong id="active">0</strong><span>Candidats en cours</span></div>
+ </section>
+ <div class="progress"><div class="bar" id="bar"></div></div>
+ <div id="cards"></div>
+ <section class="card">
+  <h2>Outils de suivi</h2>
+  <p class="desc">Les modifications sont enregistrées automatiquement sur cet appareil, dans ce navigateur.</p>
+  <div class="actions">
+   <button class="primary" onclick="exportData()">Exporter le suivi</button>
+   <button class="secondary" onclick="window.print()">Imprimer</button>
+   <button class="danger" onclick="resetData()">Réinitialiser</button>
+  </div>
+  <p class="note">Conseil : exporte régulièrement une copie de sauvegarde. Les données restent dans le navigateur de cet appareil et ne sont pas synchronisées entre téléphones.</p>
+ </section>
+</main>
+<footer>SpeakUp 67 Médiation · Tableau de recrutement bénévole</footer>
+<script>
+const roles=[
+ ["Trésorier·ère","Gestion du budget, suivi des recettes et dépenses."],
+ ["Médiateur·trice","Écoute, dialogue, prévention et orientation."],
+ ["Psychologue","Expertise professionnelle et conseil dans le cadre défini."],
+ ["Référent·e jeunesse","Lien avec les jeunes et accompagnement des initiatives."],
+ ["Coach sportif / Animateur·trice","Encadrement des activités sportives et collectives."]
+];
+const stages=["À rechercher","Contact établi","Candidat intéressé","Entretien prévu","Confirmé","Non retenu"];
+const key="speakup67_recrutement_v1";
+let data=JSON.parse(localStorage.getItem(key)||"null")||roles.map(()=>({name:"",phone:"",email:"",stage:stages[0],notes:""}));
+function save(){localStorage.setItem(key,JSON.stringify(data));render()}
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function render(){
+ const confirmed=data.filter(x=>x.stage==="Confirmé").length;
+ const active=data.filter(x=>x.stage!=="À rechercher"&&x.stage!=="Non retenu").length;
+ document.getElementById("confirmed").textContent=confirmed+" / 5";
+ document.getElementById("active").textContent=active;
+ document.getElementById("bar").style.width=(confirmed*20)+"%";
+ document.getElementById("cards").innerHTML=roles.map((r,i)=>`
+ <section class="card">
+  <h2>${i+1}. ${r[0]}</h2><p class="desc">${r[1]}</p>
+  <label>Nom du candidat</label><input value="${esc(data[i].name)}" placeholder="Nom et prénom" oninput="upd(${i},'name',this.value)">
+  <div class="row">
+   <div><label>Téléphone</label><input type="tel" value="${esc(data[i].phone)}" placeholder="Téléphone" oninput="upd(${i},'phone',this.value)"></div>
+   <div><label>Adresse e-mail</label><input type="email" value="${esc(data[i].email)}" placeholder="E-mail" oninput="upd(${i},'email',this.value)"></div>
+  </div>
+  <label>Avancement</label><select onchange="upd(${i},'stage',this.value)">${stages.map(s=>`<option ${data[i].stage===s?'selected':''}>${s}</option>`).join("")}</select>
+  <label>Notes / prochaine action</label><textarea placeholder="Date de relance, disponibilité, expérience…" oninput="upd(${i},'notes',this.value)">${esc(data[i].notes)}</textarea>
+ </section>`).join("");
+}
+function upd(i,k,v){data[i][k]=v;localStorage.setItem(key,JSON.stringify(data));if(k==="stage")render();else{
+ const confirmed=data.filter(x=>x.stage==="Confirmé").length;
+ const active=data.filter(x=>x.stage!=="À rechercher"&&x.stage!=="Non retenu").length;
+ document.getElementById("confirmed").textContent=confirmed+" / 5";
+ document.getElementById("active").textContent=active;
+ document.getElementById("bar").style.width=(confirmed*20)+"%";
+}}
+function exportData(){
+ const blob=new Blob([JSON.stringify({association:"SpeakUp 67 Médiation",exportedAt:new Date().toISOString(),candidates:data},null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="SpeakUp67_suivi_recrutement.json";a.click();URL.revokeObjectURL(a.href);
+}
+function resetData(){if(confirm("Effacer toutes les informations saisies sur cet appareil ?")){data=roles.map(()=>({name:"",phone:"",email:"",stage:stages[0],notes:""}));save()}}
+render();
+</script>
+<script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {})); }</script>
+</body></html>
